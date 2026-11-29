@@ -35,3 +35,13 @@ ON CONFLICT (slug) DO UPDATE SET
  published=false,
  sort_order=EXCLUDED.sort_order,
  updated_at=now();
+
+-- Connect the five existing repository images directly.
+-- Built Different is intentionally left blank here so the clearer image supplied
+-- in chat can be uploaded to the product-images bucket without recompression.
+UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design1.png' WHERE slug='design1';
+UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design2.png' WHERE slug='design2';
+UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design5.png' WHERE slug='design5';
+UPDATE public.products SET image_path=NULL WHERE slug='design6';
+UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design7.png' WHERE slug='design7';
+UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design10.png' WHERE slug='design10';
