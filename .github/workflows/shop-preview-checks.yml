@@ -15,8 +15,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out preview branch
+      - name: Check out preview branch with base history
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
