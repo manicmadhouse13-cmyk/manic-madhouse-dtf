@@ -45,3 +45,7 @@ UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicma
 UPDATE public.products SET image_path=NULL WHERE slug='design6';
 UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design7.png' WHERE slug='design7';
 UPDATE public.products SET image_path='https://raw.githubusercontent.com/manicmadhouse13-cmyk/manic-madhouse-dtf/main/design10.png' WHERE slug='design10';
+-- Connect the clearer Built Different artwork uploaded to the product-images bucket.
+UPDATE public.products
+SET image_path='built-different.png', updated_at=now()
+WHERE slug='design6';
