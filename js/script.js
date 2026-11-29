@@ -57,6 +57,9 @@ SHOP SEARCH
 
 function initialiseShop(){
 
+// The dynamic Supabase shop has its own combined search/category filtering.
+if(document.querySelector("[data-dynamic-shop]")) return;
+
 
 const searchInput =
 document.getElementById("searchInput");
