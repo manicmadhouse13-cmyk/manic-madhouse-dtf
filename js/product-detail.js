@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded",async()=>{
- const client=window.supabaseClient,slug=new URLSearchParams(location.search).get("slug");
+ const params=new URLSearchParams(location.search),client=window.supabaseClient,slug=params.get("slug")||params.get("design");
  const name=document.getElementById("productName"),image=document.getElementById("productImage"),cat=document.getElementById("productCategory"),desc=document.getElementById("productDescription"),price=document.getElementById("productPrice");
  function missing(){name.textContent="Design not found";desc.textContent="This design may no longer be available. Return to the shop to browse current designs.";image.hidden=true;price.textContent="";}
  if(!client||!slug){missing();return;}
