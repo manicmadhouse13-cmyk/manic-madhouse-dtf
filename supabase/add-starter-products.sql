@@ -32,7 +32,7 @@ ON CONFLICT (slug) DO UPDATE SET
  price=EXCLUDED.price,
  shirt_price=EXCLUDED.shirt_price,
  category=EXCLUDED.category,
- published=false,
+ -- Preserve the existing published setting when this starter script is rerun.
  sort_order=EXCLUDED.sort_order,
  updated_at=now();
 
