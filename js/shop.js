@@ -17,12 +17,13 @@ document.addEventListener("DOMContentLoaded", () => {
    card.append(el("h3","",p.name));
    if(p.category)card.append(el("span","tag",p.category));
    if(p.description)card.append(el("p","",p.description));
-   card.append(el("div","product-price","$"+Number(p.price||0).toFixed(2)));
+   card.append(el("div","product-price","Print only: $"+Number(p.price||0).toFixed(2)));
+   if(p.shirt_price!==null&&p.shirt_price!==undefined)card.append(el("p","product-shirt-price","Custom print on T-shirt: $"+Number(p.shirt_price).toFixed(2)));
    const actions=el("div","product-buttons"),link=el("a","product-btn","View Design");
    link.href="product.html?slug="+encodeURIComponent(p.slug);actions.append(link);card.append(actions);grid.append(card);
   });
  }
  buttons.forEach(btn=>btn.addEventListener("click",()=>{buttons.forEach(x=>x.classList.remove("active"));btn.classList.add("active");active=btn.textContent.trim();render();}));
  if(search)search.addEventListener("input",render);
- (async()=>{if(status)status.textContent="Loading designs...";const {data,error}=await client.from("products").select("id,name,slug,description,price,category,image_path").eq("published",true).order("sort_order",{ascending:true}).order("name",{ascending:true});if(error){console.error(error);if(status)status.textContent="We couldn't load the designs just now. Please refresh and try again.";return;}products=data||[];if(status)status.remove();render();})();
+ (async()=>{if(status)status.textContent="Loading designs...";const {data,error}=await client.from("products").select("id,name,slug,description,price,shirt_price,category,image_path").eq("published",true).order("sort_order",{ascending:true}).order("name",{ascending:true});if(error){console.error(error);if(status)status.textContent="We couldn't load the designs just now. Please refresh and try again.";return;}products=data||[];if(status)status.remove();render();})();
 });
