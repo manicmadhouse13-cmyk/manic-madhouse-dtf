@@ -38,3 +38,26 @@ function placeArtwork(){
  else{artMesh.position.set(0,y,frontZ);}
  shirt.add(artMesh);
 };
+
+function bindControls(){
+ document.querySelectorAll("#colourSwatches .swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");applyColour(btn.dataset.colour);}));
+ document.getElementById("customColour")?.addEventListener("input",e=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));applyColour(e.target.value);});
+ document.getElementById("rotateLeft")?.addEventListener("click",()=>{if(shirt)shirt.rotation.y-=Math.PI/4;});
+ document.getElementById("rotateRight")?.addEventListener("click",()=>{if(shirt)shirt.rotation.y+=Math.PI/4;});
+ document.getElementById("resetView")?.addEventListener("click",()=>{if(shirt)shirt.rotation.set(0,0,0);if(controls){camera.position.set(0,.15,4);controls.target.set(0,0,0);controls.update();}});
+ document.getElementById("artworkFile")?.addEventListener("change",e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(artUrl)URL.revokeObjectURL(artUrl);artUrl=URL.createObjectURL(file);
+  new THREE.TextureLoader().load(artUrl,tex=>{if(artTexture)artTexture.dispose();artTexture=tex;artTexture.colorSpace=THREE.SRGBColorSpace;placeArtwork();},undefined,err=>{console.error(err);setStatus("Artwork could not be previewed");});
+ });
+ ["printSide","artScale","artY"].forEach(id=>document.getElementById(id)?.addEventListener("input",placeArtwork));
+ document.getElementById("clearArtwork")?.addEventListener("click",()=>{if(artMesh&&shirt){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}if(artTexture){artTexture.dispose();artTexture=null;}if(artUrl){URL.revokeObjectURL(artUrl);artUrl=null;}const input=document.getElementById("artworkFile");if(input)input.value="";});
+ document.getElementById("addMockupQuote")?.addEventListener("click",()=>{
+  const qty=Math.max(1,Math.min(500,Number(document.getElementById("mockupQuantity").value)||1));
+  const item={id:Date.now(),type:"3D garment mockup",garment:"T-shirt",colour:selectedColour,shirtColour:selectedColour,shirtSize:"To be confirmed",printLocation:document.getElementById("printSide").value,designSize:document.getElementById("artScale").value+"% preview",quantity:String(qty),notes:document.getElementById("mockupNotes").value||"",image:"",artworkAttached:false};
+  let basket=[];try{basket=JSON.parse(localStorage.getItem("manicQuoteBasket")||"[]");if(!Array.isArray(basket))basket=[];}catch(e){basket=[];}
+  basket.push(item);localStorage.setItem("manicQuoteBasket",JSON.stringify(basket));
+  const feedback=document.getElementById("quoteFeedback");if(feedback)feedback.textContent="Added to your quote. Please attach your original artwork again on the quote form.";
+ });
+}
+if(stage&&status){try{bindControls();init();}catch(error){console.error("Mockup studio startup failed:",error);setStatus("The 3D preview could not start");if(fallback)fallback.textContent="The preview could not start in this browser. Please try a current version of Chrome.";}}
