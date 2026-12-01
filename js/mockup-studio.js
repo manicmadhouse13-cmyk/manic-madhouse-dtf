@@ -3,8 +3,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const stage=document.getElementById("garmentStage"), status=document.getElementById("modelStatus"), fallback=document.getElementById("stageFallback");
-let scene,camera,renderer,controls,shirt,artMesh,artTexture,artUrl=null,selectedColour="#17171b";
-const materialNames=["Tee_Blue","Tee_Blue_In","Rib_Blue"];
+let scene,camera,renderer,controls,shirt,artMesh,artTexture,artUrl=null,selectedColour="#17171b",selectedGarment="tshirt";
+const garmentModels={tshirt:{file:"assets/models/t-shirt-1.glb",label:"T-shirt"},hoodie:{file:"assets/models/hoodie.glb",label:"Hoodie"},sweater:{file:"assets/models/sweater.glb",label:"Cable-knit sweater"}};
 function setStatus(s){status.textContent=s;}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color("#20202d");
@@ -12,11 +12,27 @@ function init(){
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0.25,0);controls.minDistance=3.2;controls.maxDistance=9;
  scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const fill=new THREE.DirectionalLight(0x9a9aff,1.1);fill.position.set(-4,1,-3);scene.add(fill);
- new GLTFLoader().load("assets/models/t-shirt-1.glb",g=>{shirt=g.scene;const box=new THREE.Box3().setFromObject(shirt),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());shirt.position.sub(center);shirt.scale.setScalar(2.5/Math.max(size.y,size.x,size.z));shirt.userData.modelBounds={front:box.max.z-center.z,back:box.min.z-center.z,left:box.min.x-center.x,right:box.max.x-center.x,top:box.max.y-center.y,bottom:box.min.y-center.y};scene.add(shirt);shirt.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.userData.originalMaterialName=o.material.name;}}});applyColour(selectedColour);fallback?.remove();setStatus("3D T-shirt loaded");},undefined,e=>{console.error(e);setStatus("Could not load 3D model");if(fallback)fallback.innerHTML="The 3D model could not be loaded in this browser.<small>The model could not be loaded. Please check the model file path and try again.</small>";});
+ loadGarment(selectedGarment);
  window.addEventListener("resize",resize);function animate(){requestAnimationFrame(animate);controls?.update();renderer.render(scene,camera);}animate();
 }
+function loadGarment(type){
+ const config=garmentModels[type]||garmentModels.tshirt;
+ selectedGarment=type in garmentModels?type:"tshirt";
+ setStatus("Loading "+config.label+"…");
+ new GLTFLoader().load(config.file,g=>{
+  if(shirt){scene.remove(shirt);shirt.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}});}
+  shirt=g.scene;
+  const box=new THREE.Box3().setFromObject(shirt),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  shirt.position.sub(center);shirt.scale.setScalar(2.5/Math.max(size.y,size.x,size.z));
+  shirt.userData.modelBounds={front:box.max.z-center.z,back:box.min.z-center.z,left:box.min.x-center.x,right:box.max.x-center.x,top:box.max.y-center.y,bottom:box.min.y-center.y};
+  scene.add(shirt);
+  shirt.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();}});
+  applyColour(selectedColour);if(artTexture)placeArtwork();fallback?.remove();setStatus(config.label+" loaded");
+ },undefined,e=>{console.error(e);setStatus("Could not load "+config.label);if(fallback)fallback.innerHTML="This garment model could not be loaded.<small>Please try another garment style or refresh the page.</small>";});
+}
+
 function resize(){if(!renderer||!camera)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);}
-function applyColour(hex){selectedColour=hex;if(!shirt)return;shirt.traverse(o=>{if(!o.isMesh||!o.material)return;const name=(o.material.name||"").toLowerCase();if(materialNames.some(n=>name.includes(n.toLowerCase()))||/tee|rib|shirt/.test(name)){o.material.color.set(hex);o.material.needsUpdate=true;}});}
+function applyColour(hex){selectedColour=hex;if(!shirt)return;shirt.traverse(o=>{if(!o.isMesh||!o.material)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color){m.color.set(hex);m.needsUpdate=true;}});});}
 function placeArtwork(){
  if(!shirt||!artTexture)return;
  if(artMesh){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}
@@ -40,6 +56,7 @@ function placeArtwork(){
 };
 
 function bindControls(){
+ document.getElementById("garmentType")?.addEventListener("change",e=>loadGarment(e.target.value));
  document.querySelectorAll("#colourSwatches .swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");applyColour(btn.dataset.colour);}));
  document.getElementById("customColour")?.addEventListener("input",e=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));applyColour(e.target.value);});
  document.getElementById("rotateLeft")?.addEventListener("click",()=>{if(shirt)shirt.rotation.y-=Math.PI/4;});
@@ -55,7 +72,7 @@ function bindControls(){
  document.getElementById("addMockupQuote")?.addEventListener("click",()=>{
   const qty=Math.max(1,Math.min(500,Number(document.getElementById("mockupQuantity").value)||1));
   const artworkInput=document.getElementById("artworkFile");
-  const item={id:Date.now(),type:"3D garment mockup",garment:"T-shirt",colour:selectedColour,shirtColour:selectedColour,garmentColour:selectedColour,shirtSize:"To be confirmed",printLocation:document.getElementById("printSide").value,designSize:document.getElementById("artScale").value+"% preview",artworkFileName:artworkInput?.files?.[0]?.name||"",quantity:String(qty),notes:document.getElementById("mockupNotes").value||"",image:"",artworkAttached:false};
+  const item={id:Date.now(),type:"3D garment mockup",garment:garmentModels[selectedGarment].label,colour:selectedColour,shirtColour:selectedColour,garmentColour:selectedColour,shirtSize:"To be confirmed",printLocation:document.getElementById("printSide").value,designSize:document.getElementById("artScale").value+"% preview",artworkFileName:artworkInput?.files?.[0]?.name||"",quantity:String(qty),notes:document.getElementById("mockupNotes").value||"",image:"",artworkAttached:false};
   let basket=[];try{basket=JSON.parse(localStorage.getItem("manicQuoteBasket")||"[]");if(!Array.isArray(basket))basket=[];}catch(e){basket=[];}
   basket.push(item);localStorage.setItem("manicQuoteBasket",JSON.stringify(basket));
   const feedback=document.getElementById("quoteFeedback");if(feedback)feedback.textContent="Added to your quote. Please attach your original artwork again on the quote form.";
