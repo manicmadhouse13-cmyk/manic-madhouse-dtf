@@ -33,43 +33,44 @@ function loadGarment(type){
  },undefined,e=>{console.error(e);setStatus("Could not load "+config.label);if(fallback)fallback.innerHTML="This garment model could not be loaded.<small>Please try another garment style or refresh the page.</small>";});
 }
 
+let artSurfaceMesh=null;
 function rebuildArtwork(){
- if(!shirt||!artTexture)return;
+ if(!shirt||!artTexture||!artSurfaceMesh)return;
  if(artMesh){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}
- const side=document.getElementById("printSide").value;
+ artSurfaceMesh.updateMatrixWorld(true);
  const scale=Number(document.getElementById("artScale").value)/100;
  const aspect=artTexture.image.width/Math.max(1,artTexture.image.height);
  const width=Math.max(.07,Math.min(.48,.72*scale));
  const height=Math.max(.07,Math.min(.58,width/Math.max(.25,aspect)));
- const size=new THREE.Vector3(width,height,.045);
- const meshes=[];shirt.updateMatrixWorld(true);
- shirt.traverse(o=>{if(o.isMesh)meshes.push(o);});
- const raycaster=new THREE.Raycaster();
- let normal=new THREE.Vector3(0,0,1).applyEuler(artSurface.orientation).normalize();
- const center=artSurface.position.clone();
- const mat=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
- const geometry=new DecalGeometry(shirt,center,artSurface.orientation,size);
- artMesh=new THREE.Mesh(geometry,mat);shirt.add(artMesh);
- artMesh.userData.surfaceMeshes=meshes;
- artMesh.userData.side=side;
+ const localScale=artSurfaceMesh.getWorldScale(new THREE.Vector3());
+ const decalSize=new THREE.Vector3(width/localScale.x,height/localScale.y,.06/Math.max(localScale.z,.001));
+ const material=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
+ const geometry=new DecalGeometry(artSurfaceMesh,artSurface.position,artSurface.orientation,decalSize);
+ artMesh=new THREE.Mesh(geometry,material);
+ shirt.add(artMesh);
 }
 function placeArtwork(){
  if(!shirt||!artTexture)return;
  const side=document.getElementById("printSide").value;
- const bounds=shirt.userData.modelBounds;
- const origin=new THREE.Vector3(0,0,0);
- const dirs={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),leftSleeve:new THREE.Vector3(-1,0,0),rightSleeve:new THREE.Vector3(1,0,0)};
- const dir=dirs[side]||dirs.front;
- const box=new THREE.Box3().setFromObject(shirt),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
- const y=THREE.MathUtils.clamp(Number(document.getElementById("artY").value)/100*size.y*.42,-size.y*.42,size.y*.42);
- origin.copy(center);origin.y+=y;origin.addScaledVector(dir,Math.max(size.x,size.y,size.z)*1.2);
- const ray=new THREE.Raycaster(origin,dir.clone().negate());
- const hits=[];shirt.traverse(o=>{if(o.isMesh)hits.push(o);});
- const intersections=ray.intersectObjects(hits,false);
- if(!intersections.length){setStatus("Could not find garment surface for this print position");return;}
- const hit=intersections[0],normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
- artSurface.position.copy(hit.point).addScaledVector(normal,.006);
- artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
+ const directions={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),leftSleeve:new THREE.Vector3(-1,0,0),rightSleeve:new THREE.Vector3(1,0,0)};
+ const direction=directions[side]||directions.front;
+ shirt.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(shirt);
+ const center=bounds.getCenter(new THREE.Vector3()),dimensions=bounds.getSize(new THREE.Vector3());
+ const y=Number(document.getElementById("artY").value)/100*dimensions.y*.4;
+ center.y+=y;
+ const origin=center.clone().addScaledVector(direction,Math.max(dimensions.x,dimensions.y,dimensions.z)*1.5);
+ const ray=new THREE.Raycaster(origin,direction.clone().negate());
+ const meshes=[];
+ shirt.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ const hits=ray.intersectObjects(meshes,false);
+ if(!hits.length){setStatus("No fabric surface found at that position. Try another print position.");return;}
+ const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+ artSurfaceMesh=hit.object;
+ artSurface.position.copy(hit.object.worldToLocal(hit.point.clone()));
+ const inverse=hit.object.matrixWorld.clone().invert();
+ const localNormal=worldNormal.transformDirection(inverse).normalize();
+ artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),localNormal);
  rebuildArtwork();
 }
 function enableArtworkDragging(){
@@ -80,16 +81,27 @@ function enableArtworkDragging(){
   const rect=renderer.domElement.getBoundingClientRect();
   pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   raycaster.setFromCamera(pointer,camera);
-  if(raycaster.intersectObject(artMesh,false).length){e.preventDefault();e.stopPropagation();dragging=true;controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor="grabbing";}
+  if(raycaster.intersectObject(artMesh,false).length){
+   e.preventDefault();e.stopPropagation();dragging=true;controls.enabled=false;
+   renderer.domElement.setPointerCapture(e.pointerId);
+   renderer.domElement.style.cursor="grabbing";
+  }
  },true);
  renderer.domElement.addEventListener("pointermove",e=>{
-  if(!dragging||!shirt||!artMesh)return;
+  if(!dragging||!shirt)return;
   const rect=renderer.domElement.getBoundingClientRect();
   pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   raycaster.setFromCamera(pointer,camera);
-  const targets=[];shirt.traverse(o=>{if(o.isMesh)targets.push(o);});
-  const hits=raycaster.intersectObjects(targets,false);
-  if(hits.length){const h=hits[0],n=h.face.normal.clone().transformDirection(h.object.matrixWorld);artSurface.position.copy(h.point).addScaledVector(n,.006);artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),n);rebuildArtwork();}
+  const meshes=[];shirt.traverse(o=>{if(o.isMesh)meshes.push(o);});
+  const hits=raycaster.intersectObjects(meshes,false);
+  if(hits.length){
+   const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+   artSurfaceMesh=hit.object;
+   artSurface.position.copy(hit.object.worldToLocal(hit.point.clone()));
+   const localNormal=worldNormal.transformDirection(hit.object.matrixWorld.clone().invert()).normalize();
+   artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),localNormal);
+   rebuildArtwork();
+  }
  },true);
  const stop=()=>{if(dragging){dragging=false;controls.enabled=true;renderer.domElement.style.cursor="grab";}};
  renderer.domElement.addEventListener("pointerup",stop,true);
@@ -98,28 +110,6 @@ function enableArtworkDragging(){
 }
 function resize(){if(!renderer||!camera)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);}
 function applyColour(hex){selectedColour=hex;if(!shirt)return;shirt.traverse(o=>{if(!o.isMesh||!o.material)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color){m.color.set(hex);m.needsUpdate=true;}});});}
-function placeArtwork(){
- if(!shirt||!artTexture)return;
- if(artMesh){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}
- const side=document.getElementById("printSide").value;
- const scale=Number(document.getElementById("artScale").value)/100;
- const yOffset=Number(document.getElementById("artY").value)/100;
- const b=shirt.userData.modelBounds||{front:.13,back:-.13,left:-.42,right:.42,top:.36,bottom:-.36};
- const modelScale=shirt.scale.x;
- const width=Math.min(.42,Math.max(.12,.76*scale))* (1/modelScale);
- const aspect=artTexture.image.width/Math.max(1,artTexture.image.height);
- const height=Math.min(.56,width/Math.max(.25,aspect));
- const mat=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
- artMesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),mat);
- const y=Math.min(b.top-.12,Math.max(b.bottom+.12,yOffset));
- const frontZ=b.front+.004,backZ=b.back-.004;
- if(side==="back"){artMesh.position.set(0,y,backZ);artMesh.rotation.y=Math.PI;}
- else if(side==="leftSleeve"){artMesh.position.set(b.left*.78,y,(frontZ+backZ)/2);artMesh.rotation.y=-Math.PI/2;}
- else if(side==="rightSleeve"){artMesh.position.set(b.right*.78,y,(frontZ+backZ)/2);artMesh.rotation.y=Math.PI/2;}
- else{artMesh.position.set(0,y,frontZ);}
- shirt.add(artMesh);
-};
-
 function bindControls(){
  document.getElementById("garmentType")?.addEventListener("change",e=>loadGarment(e.target.value));
  document.querySelectorAll("#colourSwatches .swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");applyColour(btn.dataset.colour);}));
