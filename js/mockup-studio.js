@@ -8,9 +8,9 @@ const materialNames=["Tee_Blue","Tee_Blue_In","Rib_Blue"];
 function setStatus(s){status.textContent=s;}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color("#20202d");
- camera=new THREE.PerspectiveCamera(34,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,0.15,4.0);
+ camera=new THREE.PerspectiveCamera(34,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,0.12,5.4);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
- controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);controls.minDistance=2.1;controls.maxDistance=7;
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);controls.minDistance=3.2;controls.maxDistance=9;
  scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const fill=new THREE.DirectionalLight(0x9a9aff,1.1);fill.position.set(-4,1,-3);scene.add(fill);
  new GLTFLoader().load("assets/models/t-shirt-1.glb",g=>{shirt=g.scene;const box=new THREE.Box3().setFromObject(shirt),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());shirt.position.sub(center);shirt.scale.setScalar(2.5/Math.max(size.y,size.x,size.z));shirt.userData.modelBounds={front:box.max.z-center.z,back:box.min.z-center.z,left:box.min.x-center.x,right:box.max.x-center.x,top:box.max.y-center.y,bottom:box.min.y-center.y};scene.add(shirt);shirt.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.userData.originalMaterialName=o.material.name;}}});applyColour(selectedColour);fallback?.remove();setStatus("3D T-shirt loaded");},undefined,e=>{console.error(e);setStatus("Could not load 3D model");if(fallback)fallback.innerHTML="The 3D model could not be loaded in this browser.<small>The model could not be loaded. Please check the model file path and try again.</small>";});
  window.addEventListener("resize",resize);function animate(){requestAnimationFrame(animate);controls?.update();renderer.render(scene,camera);}animate();
@@ -44,7 +44,7 @@ function bindControls(){
  document.getElementById("customColour")?.addEventListener("input",e=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));applyColour(e.target.value);});
  document.getElementById("rotateLeft")?.addEventListener("click",()=>{if(shirt)shirt.rotation.y-=Math.PI/4;});
  document.getElementById("rotateRight")?.addEventListener("click",()=>{if(shirt)shirt.rotation.y+=Math.PI/4;});
- document.getElementById("resetView")?.addEventListener("click",()=>{if(shirt)shirt.rotation.set(0,0,0);if(controls){camera.position.set(0,.15,4);controls.target.set(0,0,0);controls.update();}});
+ document.getElementById("resetView")?.addEventListener("click",()=>{if(shirt)shirt.rotation.set(0,0,0);if(controls){camera.position.set(0,.12,5.4);controls.target.set(0,0,0);controls.update();}});
  document.getElementById("artworkFile")?.addEventListener("change",e=>{
   const file=e.target.files?.[0];if(!file)return;
   if(artUrl)URL.revokeObjectURL(artUrl);artUrl=URL.createObjectURL(file);
