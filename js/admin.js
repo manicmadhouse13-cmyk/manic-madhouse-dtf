@@ -25,9 +25,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!data?.length){list.textContent="No products yet.";return;}
   data.forEach(p=>{
    const row=document.createElement("div");row.className="admin-row";
-   const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.name+" · "+(p.published?"Published":"Unpublished");
+   const info=document.createElement("div");info.className="admin-product-info";
+   if(p.image_path){
+    const thumb=document.createElement("img");thumb.className="admin-product-thumb";thumb.alt=p.name+" design preview";
+    thumb.loading="lazy";
+    thumb.src=/^https?:\\/\\//i.test(p.image_path)?p.image_path:client.storage.from("product-images").getPublicUrl(p.image_path).data.publicUrl;
+    thumb.addEventListener("error",()=>{thumb.replaceWith(Object.assign(document.createElement("span"),{className:"admin-no-thumb",textContent:"Image unavailable"}));},{once:true});
+    info.append(thumb);
+   }else{
+    const placeholder=document.createElement("span");placeholder.className="admin-no-thumb";placeholder.textContent="No image";info.append(placeholder);
+   }
+   const copy=document.createElement("div");copy.className="admin-product-copy";
+   const title=document.createElement("strong");title.textContent=p.name+" · "+(p.published?"Published":"Unpublished");
    const detail=document.createElement("div");detail.className="admin-muted";detail.textContent="Print $"+Number(p.price).toFixed(2)+" · Shirt $"+Number(p.shirt_price??0).toFixed(2)+" · "+p.category;
-   info.append(title,detail);row.append(info);
+   copy.append(title,detail);info.append(copy);row.append(info);
    const actions=document.createElement("div");actions.className="admin-actions";
    const edit=document.createElement("button");edit.type="button";edit.className="btn-secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editProduct(p));
    const toggle=document.createElement("button");toggle.type="button";toggle.className="btn-secondary";toggle.textContent=p.published?"Unpublish":"Publish";toggle.addEventListener("click",()=>setPublished(p,!p.published));
