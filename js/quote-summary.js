@@ -118,7 +118,7 @@ Size: ${item.shirtSize || ""}
 Garment: ${item.garment || "DTF design"}
 </p>
 <p>
-Location: ${item.location || ""}
+Location: ${item.printLocation || item.location || ""}
 </p>
 ${item.artworkFileName ? `<p>Artwork file to attach: ${item.artworkFileName}</p>` : ""}
 ${item.source ? `<p>Added via: ${item.source}</p>` : ""}
