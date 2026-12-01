@@ -31,6 +31,7 @@ jobs:
           node --check js/shop.js
           node --check js/product-detail.js
           node --check js/script.js
+          node --check js/admin.js
 
       - name: Confirm shop pages load the expected scripts and elements
         run: |
