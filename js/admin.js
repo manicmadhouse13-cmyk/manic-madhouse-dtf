@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
    if(p.image_path){
     const thumb=document.createElement("img");thumb.className="admin-product-thumb";thumb.alt=p.name+" design preview";
     thumb.loading="lazy";
-    thumb.src=/^https?:\\/\\//i.test(p.image_path)?p.image_path:client.storage.from("product-images").getPublicUrl(p.image_path).data.publicUrl;
+    thumb.src=(p.image_path.startsWith("https://")||p.image_path.startsWith("http://"))?p.image_path:client.storage.from("product-images").getPublicUrl(p.image_path).data.publicUrl;
     thumb.addEventListener("error",()=>{thumb.replaceWith(Object.assign(document.createElement("span"),{className:"admin-no-thumb",textContent:"Image unavailable"}));},{once:true});
     info.append(thumb);
    }else{
