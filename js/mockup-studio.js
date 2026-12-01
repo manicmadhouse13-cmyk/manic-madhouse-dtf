@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
 
 const stage=document.getElementById("garmentStage"), status=document.getElementById("modelStatus"), fallback=document.getElementById("stageFallback");
-let scene,camera,renderer,controls,shirt,artMesh,artTexture,artUrl=null,selectedColour="#17171b",selectedGarment="tshirt";
+let scene,camera,renderer,controls,shirt,artMesh,artTexture,artUrl=null,selectedColour="#17171b",selectedGarment="tshirt",artSurface={position:new THREE.Vector3(0,0,0),orientation:new THREE.Euler(0,0,0)};
 const garmentModels={tshirt:{file:"assets/models/t-shirt-1.glb",label:"T-shirt"},hoodie:{file:"assets/models/hoodie.glb",label:"Hoodie"},sweater:{file:"assets/models/sweater.glb",label:"Cable-knit sweater"}};
 function setStatus(s){status.textContent=s;}
 function init(){
@@ -32,36 +33,65 @@ function loadGarment(type){
  },undefined,e=>{console.error(e);setStatus("Could not load "+config.label);if(fallback)fallback.innerHTML="This garment model could not be loaded.<small>Please try another garment style or refresh the page.</small>";});
 }
 
+function rebuildArtwork(){
+ if(!shirt||!artTexture)return;
+ if(artMesh){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}
+ const side=document.getElementById("printSide").value;
+ const scale=Number(document.getElementById("artScale").value)/100;
+ const aspect=artTexture.image.width/Math.max(1,artTexture.image.height);
+ const width=Math.max(.07,Math.min(.48,.72*scale));
+ const height=Math.max(.07,Math.min(.58,width/Math.max(.25,aspect)));
+ const size=new THREE.Vector3(width,height,.045);
+ const meshes=[];shirt.updateMatrixWorld(true);
+ shirt.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ const raycaster=new THREE.Raycaster();
+ let normal=new THREE.Vector3(0,0,1).applyEuler(artSurface.orientation).normalize();
+ const center=artSurface.position.clone();
+ const mat=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
+ const geometry=new DecalGeometry(shirt,center,artSurface.orientation,size);
+ artMesh=new THREE.Mesh(geometry,mat);shirt.add(artMesh);
+ artMesh.userData.surfaceMeshes=meshes;
+ artMesh.userData.side=side;
+}
+function placeArtwork(){
+ if(!shirt||!artTexture)return;
+ const side=document.getElementById("printSide").value;
+ const bounds=shirt.userData.modelBounds;
+ const origin=new THREE.Vector3(0,0,0);
+ const dirs={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),leftSleeve:new THREE.Vector3(-1,0,0),rightSleeve:new THREE.Vector3(1,0,0)};
+ const dir=dirs[side]||dirs.front;
+ const box=new THREE.Box3().setFromObject(shirt),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ const y=THREE.MathUtils.clamp(Number(document.getElementById("artY").value)/100*size.y*.42,-size.y*.42,size.y*.42);
+ origin.copy(center);origin.y+=y;origin.addScaledVector(dir,Math.max(size.x,size.y,size.z)*1.2);
+ const ray=new THREE.Raycaster(origin,dir.clone().negate());
+ const hits=[];shirt.traverse(o=>{if(o.isMesh)hits.push(o);});
+ const intersections=ray.intersectObjects(hits,false);
+ if(!intersections.length){setStatus("Could not find garment surface for this print position");return;}
+ const hit=intersections[0],normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+ artSurface.position.copy(hit.point).addScaledVector(normal,.006);
+ artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
+ rebuildArtwork();
+}
 function enableArtworkDragging(){
- const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),dragPlane=new THREE.Plane(),hit=new THREE.Vector3(),offset=new THREE.Vector3();
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
  let dragging=false;
  renderer.domElement.addEventListener("pointerdown",e=>{
   if(!artMesh||!shirt)return;
   const rect=renderer.domElement.getBoundingClientRect();
-  pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   raycaster.setFromCamera(pointer,camera);
-  if(raycaster.intersectObject(artMesh,false).length){
-   e.preventDefault();e.stopPropagation();dragging=true;controls.enabled=false;
-   const normal=new THREE.Vector3(0,0,1).applyQuaternion(artMesh.getWorldQuaternion(new THREE.Quaternion())).normalize();
-   const worldPos=artMesh.getWorldPosition(new THREE.Vector3());
-   dragPlane.setFromNormalAndCoplanarPoint(normal,worldPos);
-   raycaster.ray.intersectPlane(dragPlane,hit);
-   offset.copy(worldPos).sub(hit);
-   renderer.domElement.setPointerCapture(e.pointerId);
-   renderer.domElement.style.cursor="grabbing";
-  }
+  if(raycaster.intersectObject(artMesh,false).length){e.preventDefault();e.stopPropagation();dragging=true;controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor="grabbing";}
  },true);
  renderer.domElement.addEventListener("pointermove",e=>{
-  if(!artMesh||!dragging){renderer.domElement.style.cursor="grab";return;}
+  if(!dragging||!shirt||!artMesh)return;
   const rect=renderer.domElement.getBoundingClientRect();
-  pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   raycaster.setFromCamera(pointer,camera);
-  if(raycaster.ray.intersectPlane(dragPlane,hit)){
-   const target=hit.add(offset);
-   artMesh.position.copy(shirt.worldToLocal(target.clone()));
-  }
+  const targets=[];shirt.traverse(o=>{if(o.isMesh)targets.push(o);});
+  const hits=raycaster.intersectObjects(targets,false);
+  if(hits.length){const h=hits[0],n=h.face.normal.clone().transformDirection(h.object.matrixWorld);artSurface.position.copy(h.point).addScaledVector(n,.006);artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),n);rebuildArtwork();}
  },true);
- const stop=()=>{if(!dragging)return;dragging=false;controls.enabled=true;renderer.domElement.style.cursor="grab";};
+ const stop=()=>{if(dragging){dragging=false;controls.enabled=true;renderer.domElement.style.cursor="grab";}};
  renderer.domElement.addEventListener("pointerup",stop,true);
  renderer.domElement.addEventListener("pointercancel",stop,true);
  renderer.domElement.style.cursor="grab";
