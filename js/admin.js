@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
   e.preventDefault();if(!currentUser||currentUser.id!==ADMIN_ID){say("Please sign in again.");return;}
   say("Saving product…");let imagePath=$("imagePath").value.trim();const file=$("imageFile").files[0];
   if(file){if(file.size>10*1024*1024){say("That image is larger than 10 MB.");return;}const ext=file.name.split(".").pop().toLowerCase();const safeExt=["png","jpg","jpeg","webp"].includes(ext)?ext:"png";const path=slugify($("slug").value)+"-"+Date.now()+"."+safeExt;const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});if(uploadError){say("Image upload failed: "+uploadError.message);return;}imagePath=path;}
-  const record={name:$("name").value.trim(),slug:$("slug").value.trim(),category:$("category").value,price:Number($("price").value),shirt_price:$("shirtPrice").value===""?null:Number($("shirtPrice").value),description:$("description").value.trim(),image_path:imagePath||null,published:$("published").checked,updated_at:new Date().toISOString()};
+  const record={name:$("name").value.trim(),slug:$("slug").value.trim(),category:$("category").value,price:Number($("price").value),shirt_price:$("shirtPrice").value===""?29.99:Number($("shirtPrice").value),description:$("description").value.trim(),image_path:imagePath||null,published:$("published").checked,updated_at:new Date().toISOString()};
   const id=$("productId").value;const result=id?await client.from("products").update(record).eq("id",id):await client.from("products").insert(record);
   if(result.error){say("Could not save product: "+result.error.message);return;}
   say("Product saved successfully.");reset();await loadProducts();
