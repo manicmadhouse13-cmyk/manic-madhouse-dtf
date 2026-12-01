@@ -96,8 +96,7 @@ quoteSummary.innerHTML += `
 
 <div class="quote-summary-item">
 
-<img src="${item.image || ""}"
-class="quote-summary-image">
+${item.image ? `<img src="${item.image}" class="quote-summary-image" alt="Design preview">` : ""}
 
 
 <h3>
@@ -116,8 +115,13 @@ Size: ${item.shirtSize || ""}
 
 
 <p>
+Garment: ${item.garment || "DTF design"}
+</p>
+<p>
 Location: ${item.location || ""}
 </p>
+${item.artworkFileName ? `<p>Artwork file to attach: ${item.artworkFileName}</p>` : ""}
+${item.source ? `<p>Added via: ${item.source}</p>` : ""}
 
 
 <p>
@@ -143,8 +147,12 @@ emailText += `
 Design ${index+1}
 Colour: ${item.colour}
 Size: ${item.shirtSize}
+Garment: ${item.garment || "DTF design"}
+Garment Colour: ${item.garmentColour || item.colour || "N/A"}
 Location: ${item.location}
+Artwork file to attach: ${item.artworkFileName || "See attached artwork"}
 Quantity: ${item.quantity}
+Notes: ${item.notes || "N/A"}
 
 `;
 
