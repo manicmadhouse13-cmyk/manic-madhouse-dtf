@@ -105,7 +105,7 @@ Design ${index+1}
 
 
 <p>
-Colour: ${item.colour || ""}
+Colour: ${item.garmentColour || item.shirtColour || item.colour || ""}
 </p>
 
 
@@ -119,6 +119,9 @@ Garment: ${item.garment || "DTF design"}
 </p>
 <p>
 Location: ${item.printLocation || item.location || ""}
+</p>
+<p>
+Design size: ${item.designSize || "To be confirmed"}
 </p>
 ${item.artworkFileName ? `<p>Artwork file to attach: ${item.artworkFileName}</p>` : ""}
 ${item.source ? `<p>Added via: ${item.source}</p>` : ""}
@@ -148,8 +151,9 @@ Design ${index+1}
 Colour: ${item.colour}
 Size: ${item.shirtSize}
 Garment: ${item.garment || "DTF design"}
-Garment Colour: ${item.garmentColour || item.colour || "N/A"}
-Location: ${item.location}
+Garment Colour: ${item.garmentColour || item.shirtColour || item.colour || "N/A"}
+Location: ${item.printLocation || item.location || "N/A"}
+Design size: ${item.designSize || "To be confirmed"}
 Artwork file to attach: ${item.artworkFileName || "See attached artwork"}
 Quantity: ${item.quantity}
 Notes: ${item.notes || "N/A"}
