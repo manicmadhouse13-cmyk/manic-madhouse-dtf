@@ -11,6 +11,7 @@ function init(){
  camera=new THREE.PerspectiveCamera(34,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,0.37,5.4);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0.25,0);controls.minDistance=3.2;controls.maxDistance=9;
+ enableArtworkDragging();
  scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const fill=new THREE.DirectionalLight(0x9a9aff,1.1);fill.position.set(-4,1,-3);scene.add(fill);
  loadGarment(selectedGarment);
  window.addEventListener("resize",resize);function animate(){requestAnimationFrame(animate);controls?.update();renderer.render(scene,camera);}animate();
@@ -31,6 +32,40 @@ function loadGarment(type){
  },undefined,e=>{console.error(e);setStatus("Could not load "+config.label);if(fallback)fallback.innerHTML="This garment model could not be loaded.<small>Please try another garment style or refresh the page.</small>";});
 }
 
+function enableArtworkDragging(){
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),dragPlane=new THREE.Plane(),hit=new THREE.Vector3(),offset=new THREE.Vector3();
+ let dragging=false;
+ renderer.domElement.addEventListener("pointerdown",e=>{
+  if(!artMesh||!shirt)return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(pointer,camera);
+  if(raycaster.intersectObject(artMesh,false).length){
+   e.preventDefault();e.stopPropagation();dragging=true;controls.enabled=false;
+   const normal=new THREE.Vector3(0,0,1).applyQuaternion(artMesh.getWorldQuaternion(new THREE.Quaternion())).normalize();
+   const worldPos=artMesh.getWorldPosition(new THREE.Vector3());
+   dragPlane.setFromNormalAndCoplanarPoint(normal,worldPos);
+   raycaster.ray.intersectPlane(dragPlane,hit);
+   offset.copy(worldPos).sub(hit);
+   renderer.domElement.setPointerCapture(e.pointerId);
+   renderer.domElement.style.cursor="grabbing";
+  }
+ },true);
+ renderer.domElement.addEventListener("pointermove",e=>{
+  if(!artMesh||!dragging){renderer.domElement.style.cursor="grab";return;}
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(pointer,camera);
+  if(raycaster.ray.intersectPlane(dragPlane,hit)){
+   const target=hit.add(offset);
+   artMesh.position.copy(shirt.worldToLocal(target.clone()));
+  }
+ },true);
+ const stop=()=>{if(!dragging)return;dragging=false;controls.enabled=true;renderer.domElement.style.cursor="grab";};
+ renderer.domElement.addEventListener("pointerup",stop,true);
+ renderer.domElement.addEventListener("pointercancel",stop,true);
+ renderer.domElement.style.cursor="grab";
+}
 function resize(){if(!renderer||!camera)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);}
 function applyColour(hex){selectedColour=hex;if(!shirt)return;shirt.traverse(o=>{if(!o.isMesh||!o.material)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color){m.color.set(hex);m.needsUpdate=true;}});});}
 function placeArtwork(){
