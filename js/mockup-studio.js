@@ -54,7 +54,8 @@ function bindControls(){
  document.getElementById("clearArtwork")?.addEventListener("click",()=>{if(artMesh&&shirt){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}if(artTexture){artTexture.dispose();artTexture=null;}if(artUrl){URL.revokeObjectURL(artUrl);artUrl=null;}const input=document.getElementById("artworkFile");if(input)input.value="";});
  document.getElementById("addMockupQuote")?.addEventListener("click",()=>{
   const qty=Math.max(1,Math.min(500,Number(document.getElementById("mockupQuantity").value)||1));
-  const item={id:Date.now(),type:"3D garment mockup",garment:"T-shirt",colour:selectedColour,shirtColour:selectedColour,shirtSize:"To be confirmed",printLocation:document.getElementById("printSide").value,designSize:document.getElementById("artScale").value+"% preview",quantity:String(qty),notes:document.getElementById("mockupNotes").value||"",image:"",artworkAttached:false};
+  const artworkInput=document.getElementById("artworkFile");
+  const item={id:Date.now(),type:"3D garment mockup",garment:"T-shirt",colour:selectedColour,shirtColour:selectedColour,garmentColour:selectedColour,shirtSize:"To be confirmed",printLocation:document.getElementById("printSide").value,designSize:document.getElementById("artScale").value+"% preview",artworkFileName:artworkInput?.files?.[0]?.name||"",quantity:String(qty),notes:document.getElementById("mockupNotes").value||"",image:"",artworkAttached:false};
   let basket=[];try{basket=JSON.parse(localStorage.getItem("manicQuoteBasket")||"[]");if(!Array.isArray(basket))basket=[];}catch(e){basket=[];}
   basket.push(item);localStorage.setItem("manicQuoteBasket",JSON.stringify(basket));
   const feedback=document.getElementById("quoteFeedback");if(feedback)feedback.textContent="Added to your quote. Please attach your original artwork again on the quote form.";
