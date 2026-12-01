@@ -1,0 +1,56 @@
+name: Shop preview checks
+
+on:
+  push:
+    branches:
+      - feature/supabase-dynamic-shop
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview branch with base history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check changed JavaScript syntax
+        run: |
+          node --check js/supabase.js
+          node --check js/shop.js
+          node --check js/product-detail.js
+          node --check js/script.js
+          node --check js/admin.js
+
+      - name: Confirm shop pages load the expected scripts and elements
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const shop = fs.readFileSync('shop.html', 'utf8');
+          const product = fs.readFileSync('product.html', 'utf8');
+          const checks = [
+            [shop.includes('id="productGrid"'), 'Shop product grid exists'],
+            [shop.includes('js/supabase.js') && shop.includes('js/shop.js'), 'Shop loads Supabase and shop scripts'],
+            [product.includes('id="productImage"') && product.includes('id="productName"'), 'Product page has dynamic product elements'],
+            [product.includes('js/product-detail.js') && product.includes('js/supabase.js'), 'Product page loads required scripts'],
+          ];
+          for (const [ok, label] of checks) {
+            console.log((ok ? 'PASS: ' : 'FAIL: ') + label);
+            if (!ok) process.exitCode = 1;
+          }
+          NODE
+
+      - name: Confirm existing quote workflow files are unchanged in this PR
+        run: |
+          git diff --exit-code origin/main...HEAD -- js/quote-submit.js js/quote-summary.js js/design-builder.js

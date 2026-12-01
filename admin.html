@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manic Madhouse | Admin</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.admin-wrap{max-width:900px;margin:40px auto;padding:20px}.admin-panel{background:#fff;padding:24px;border-radius:12px;margin:18px 0;box-shadow:0 2px 14px #0001}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.admin-panel label{display:block;font-weight:600;margin:12px 0 5px}.admin-panel input,.admin-panel textarea,.admin-panel select{width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font:inherit}.admin-panel textarea{min-height:90px}.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.admin-list{display:grid;gap:10px}.admin-row{border:1px solid #ddd;border-radius:8px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.admin-row img{width:64px;height:64px;object-fit:contain}.admin-muted{color:#666}.admin-panel{color:#222}.admin-panel h2,.admin-panel label{color:#222}.admin-panel input,.admin-panel textarea,.admin-panel select{color:#222;background:#fff}.admin-panel input::placeholder{color:#777;opacity:1}.admin-panel .admin-actions button,.admin-row .admin-actions button,.admin-wrap>.admin-actions button,.admin-wrap>.admin-actions a{color:#222!important;background:#f4f4f4!important;border:2px solid #d41478!important;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700;min-height:44px}.admin-panel .admin-actions button.btn-primary{color:#fff!important;background:linear-gradient(100deg,#ec008c,#7b2cff)!important;border-color:#222!important}.admin-row .admin-actions{margin-top:0}.admin-row .admin-actions button{font-size:14px}.admin-hidden{display:none!important}#adminMessage{padding:10px;border-radius:6px;background:#f3f3f3;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+<h1>Manic Madhouse Admin</h1>
+<p class="admin-muted">Private product management. Sign in with your authorised admin account.</p>
+<div id="loginPanel" class="admin-panel">
+<h2>Admin sign in</h2>
+<form id="loginForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="admin-actions"><button class="btn-primary" type="submit">Sign in</button></div>
+</form>
+</div>
+<div id="managerPanel" class="admin-hidden">
+<div class="admin-actions"><button id="logoutButton" class="btn-secondary" type="button">Sign out</button><a class="btn-secondary" href="shop.html">View shop</a></div>
+<div class="admin-panel">
+<h2 id="formHeading">Add a design</h2>
+<form id="productForm">
+<input id="productId" type="hidden">
+<div class="admin-grid">
+<div><label for="name">Product name *</label><input id="name" required maxlength="120"></div>
+<div><label for="slug">Product URL slug *</label><input id="slug" required maxlength="120" pattern="[a-z0-9-]+"></div>
+<div><label for="category">Category</label><select id="category"><option>Funny</option><option>Cars & JDM</option><option>Country</option><option>Wedding</option><option>Business</option><option>Stickers</option></select></div>
+<div><label for="price">Print-only price (AUD) *</label><input id="price" type="number" min="0" step="0.01" value="14.95" required></div>
+<div><label for="shirtPrice">T-shirt price (AUD)</label><input id="shirtPrice" type="number" min="0" step="0.01" value="29.99"></div>
+</div>
+<label for="description">Description</label><textarea id="description"></textarea>
+<label for="imageFile">Upload product image (PNG, JPG or WebP; max 10 MB)</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+<label for="imagePath">Or image URL / existing storage filename</label><input id="imagePath" placeholder="e.g. design1.png or https://...">
+<label><input id="published" type="checkbox" style="width:auto"> Publish this product in the shop</label>
+<div class="admin-actions"><button class="btn-primary" type="submit">Save product</button><button id="resetForm" class="btn-secondary" type="button">Clear form</button></div>
+</form>
+</div>
+<div class="admin-panel"><h2>Your products</h2><p class="admin-muted">Unpublished products stay hidden from public shoppers.</p><div id="productList" class="admin-list">Loading products…</div></div>
+</div>
+<div id="adminMessage" role="status" aria-live="polite">Connecting securely…</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/admin.js"></script>
+</body></html>
