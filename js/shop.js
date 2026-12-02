@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const actions = element("div", "product-buttons");
         const link = element("a", "product-btn", "View Product");
-        link.href = "product.html?slug=" + encodeURIComponent(product.slug);
+        link.href = "/products/" + encodeURIComponent(product.slug) + "/";
         actions.append(link);
         card.append(actions);
         return card;
