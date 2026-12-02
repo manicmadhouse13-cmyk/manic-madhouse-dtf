@@ -37,15 +37,18 @@ let artSurfaceMesh=null;
 function rebuildArtwork(){
  if(!shirt||!artTexture||!artSurfaceMesh)return;
  if(artMesh){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}
+ shirt.updateMatrixWorld(true);
  artSurfaceMesh.updateMatrixWorld(true);
  const scale=Number(document.getElementById("artScale").value)/100;
  const aspect=artTexture.image.width/Math.max(1,artTexture.image.height);
  const width=Math.max(.07,Math.min(.48,.72*scale));
  const height=Math.max(.07,Math.min(.58,width/Math.max(.25,aspect)));
- const localScale=artSurfaceMesh.getWorldScale(new THREE.Vector3());
- const decalSize=new THREE.Vector3(width/localScale.x,height/localScale.y,.06/Math.max(localScale.z,.001));
+ const decalSize=new THREE.Vector3(width,height,.12);
  const material=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
+ // DecalGeometry is generated in world coordinates. Convert it into garment-local
+ // coordinates before parenting it, otherwise the model transform is applied twice.
  const geometry=new DecalGeometry(artSurfaceMesh,artSurface.position,artSurface.orientation,decalSize);
+ geometry.applyMatrix4(shirt.matrixWorld.clone().invert());
  artMesh=new THREE.Mesh(geometry,material);
  shirt.add(artMesh);
 }
@@ -67,10 +70,8 @@ function placeArtwork(){
  if(!hits.length){setStatus("No fabric surface found at that position. Try another print position.");return;}
  const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
  artSurfaceMesh=hit.object;
- artSurface.position.copy(hit.object.worldToLocal(hit.point.clone()));
- const inverse=hit.object.matrixWorld.clone().invert();
- const localNormal=worldNormal.transformDirection(inverse).normalize();
- artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),localNormal);
+ artSurface.position.copy(hit.point);
+ artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal);
  rebuildArtwork();
 }
 function enableArtworkDragging(){
@@ -97,9 +98,8 @@ function enableArtworkDragging(){
   if(hits.length){
    const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
    artSurfaceMesh=hit.object;
-   artSurface.position.copy(hit.object.worldToLocal(hit.point.clone()));
-   const localNormal=worldNormal.transformDirection(hit.object.matrixWorld.clone().invert()).normalize();
-   artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),localNormal);
+   artSurface.position.copy(hit.point);
+   artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal);
    rebuildArtwork();
   }
  },true);
