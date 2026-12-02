@@ -66,10 +66,18 @@ function pageResponse(product) {
             "url": canonical,
             "priceCurrency": "AUD",
             "price": price,
-            "availability": "https://schema.org/InStock"
         }
     };
-    const schemaText = JSON.stringify(schema).replace(/</g, "\\u003c");
+    const breadcrumbSchema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/" },
+            { "@type": "ListItem", "position": 2, "name": "Shop DTF Transfers", "item": SITE_URL + "/shop.html" },
+            { "@type": "ListItem", "position": 3, "name": product.name, "item": canonical }
+        ]
+    };
+    const schemaText = JSON.stringify([schema, breadcrumbSchema]).replace(/</g, "\\u003c");
     const imageMarkup = image
         ? '<img class="product-detail-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name + (isMerch ? " Manic Madhouse merchandise" : " DTF transfer design")) + '" fetchpriority="high">'
         : "";
