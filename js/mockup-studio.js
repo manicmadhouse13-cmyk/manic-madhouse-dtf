@@ -83,7 +83,7 @@ function placeArtwork(){
  if(worldNormal.dot(direction)<0)worldNormal.negate();
  artSurfaceMesh=hit.object;
  artSurface.position.copy(hit.point);
- artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal);
+ artSurface.orientation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal));
  rebuildArtwork();
  setStatus("Artwork placed on the "+side+". You can rotate the garment or drag the design to reposition it.");
 }
