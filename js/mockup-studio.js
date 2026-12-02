@@ -89,38 +89,54 @@ function placeArtwork(){
 }
 function enableArtworkDragging(){
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
- let dragging=false;
+ let dragging=false,activePointer=null;
+ const getPointer=e=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+  raycaster.setFromCamera(pointer,camera);
+ };
+ const finish=e=>{
+  if(!dragging|| (e&&activePointer!==null&&e.pointerId!==activePointer))return;
+  dragging=false;activePointer=null;controls.enabled=true;
+  renderer.domElement.style.cursor="grab";
+  setStatus("Artwork position updated.");
+ };
+ renderer.domElement.style.touchAction="none";
  renderer.domElement.addEventListener("pointerdown",e=>{
-  if(!artMesh||!shirt)return;
-  const rect=renderer.domElement.getBoundingClientRect();
-  pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
-  raycaster.setFromCamera(pointer,camera);
-  if(raycaster.intersectObject(artMesh,false).length){
-   e.preventDefault();e.stopPropagation();dragging=true;controls.enabled=false;
-   renderer.domElement.setPointerCapture(e.pointerId);
-   renderer.domElement.style.cursor="grabbing";
-  }
- },true);
+  if(!artMesh||!shirt||dragging)return;
+  shirt.updateMatrixWorld(true);
+  artMesh.updateMatrixWorld(true);
+  getPointer(e);
+  const picked=raycaster.intersectObject(artMesh,true);
+  if(!picked.length)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  dragging=true;activePointer=e.pointerId;controls.enabled=false;
+  try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
+  renderer.domElement.style.cursor="grabbing";
+  setStatus("Moving artwork… release to set its position.");
+ },{capture:true});
  renderer.domElement.addEventListener("pointermove",e=>{
-  if(!dragging||!shirt)return;
-  const rect=renderer.domElement.getBoundingClientRect();
-  pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
-  raycaster.setFromCamera(pointer,camera);
-  const meshes=[];shirt.traverse(o=>{if(o.isMesh && o!==artMesh)meshes.push(o);});
-  const hits=raycaster.intersectObjects(meshes,false);
-  if(hits.length){
-   const hit=hits[0];
-   const normalMatrix=new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
-   const worldNormal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
-   artSurfaceMesh=hit.object;
-   artSurface.position.copy(hit.point);
-   artSurface.orientation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal));
-   rebuildArtwork();
-  }
- },true);
- const stop=()=>{if(dragging){dragging=false;controls.enabled=true;renderer.domElement.style.cursor="grab";}};
- renderer.domElement.addEventListener("pointerup",stop,true);
- renderer.domElement.addEventListener("pointercancel",stop,true);
+  if(!dragging||!shirt||e.pointerId!==activePointer)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  shirt.updateMatrixWorld(true);
+  getPointer(e);
+  const meshes=[];shirt.traverse(o=>{if(o.isMesh&&o!==artMesh)meshes.push(o);});
+  const hits=raycaster.intersectObjects(meshes,true);
+  if(!hits.length)return;
+  const hit=hits[0];
+  const normalMatrix=new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
+  const worldNormal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+  // Keep the decal's front facing outward from the garment surface.
+  const viewDirection=camera.position.clone().sub(hit.point).normalize();
+  if(worldNormal.dot(viewDirection)<0)worldNormal.negate();
+  artSurfaceMesh=hit.object;
+  artSurface.position.copy(hit.point);
+  artSurface.orientation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal));
+  rebuildArtwork();
+ },{capture:true});
+ renderer.domElement.addEventListener("pointerup",finish,true);
+ renderer.domElement.addEventListener("pointercancel",finish,true);
+ renderer.domElement.addEventListener("lostpointercapture",finish,true);
  renderer.domElement.style.cursor="grab";
 }
 function resize(){if(!renderer||!camera)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);}
