@@ -73,7 +73,7 @@ function pageResponse(product) {
     const imageMarkup = image
         ? '<img class="product-detail-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name + (isMerch ? " Manic Madhouse merchandise" : " DTF transfer design")) + '" fetchpriority="high">'
         : "";
-    const priceMarkup = '<p class="product-price">DTF transfer: $' + price + '</p>' +
+    const priceMarkup = '<p class="product-price">' + (isMerch ? "Merchandise: $" : "DTF transfer: $") + price + '</p>' +
         (shirtPrice ? '<p class="product-shirt-price">Custom print on T-shirt: $' + shirtPrice + '</p>' : "");
 
     const html = `<!DOCTYPE html>
