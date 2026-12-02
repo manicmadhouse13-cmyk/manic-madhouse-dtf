@@ -93,7 +93,7 @@ function enableArtworkDragging(){
   const rect=renderer.domElement.getBoundingClientRect();
   pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   raycaster.setFromCamera(pointer,camera);
-  const meshes=[];shirt.traverse(o=>{if(o.isMesh)meshes.push(o);});
+  const meshes=[];shirt.traverse(o=>{if(o.isMesh && o!==artMesh)meshes.push(o);});
   const hits=raycaster.intersectObjects(meshes,false);
   if(hits.length){
    const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
@@ -109,7 +109,7 @@ function enableArtworkDragging(){
  renderer.domElement.style.cursor="grab";
 }
 function resize(){if(!renderer||!camera)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);}
-function applyColour(hex){selectedColour=hex;if(!shirt)return;shirt.traverse(o=>{if(!o.isMesh||!o.material)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color){m.color.set(hex);m.needsUpdate=true;}});});}
+function applyColour(hex){selectedColour=hex;if(!shirt)return;shirt.traverse(o=>{if(!o.isMesh||o===artMesh||!o.material)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color){m.color.set(hex);m.needsUpdate=true;}});});}
 function bindControls(){
  document.getElementById("garmentType")?.addEventListener("change",e=>loadGarment(e.target.value));
  document.querySelectorAll("#colourSwatches .swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("#colourSwatches .swatch").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");applyColour(btn.dataset.colour);}));
