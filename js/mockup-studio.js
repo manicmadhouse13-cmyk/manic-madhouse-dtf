@@ -41,8 +41,10 @@ function rebuildArtwork(){
  artSurfaceMesh.updateMatrixWorld(true);
  const scale=Number(document.getElementById("artScale").value)/100;
  const aspect=artTexture.image.width/Math.max(1,artTexture.image.height);
- const width=Math.max(.07,Math.min(.48,.72*scale));
- const height=Math.max(.07,Math.min(.58,width/Math.max(.25,aspect)));
+ // Give the slider a much wider useful range: 100% now reaches a
+ // substantial chest-print size instead of hitting the old .48 cap.
+ const width=Math.max(.12,Math.min(.9,.9*scale));
+ const height=Math.max(.12,Math.min(.9,width/Math.max(.25,aspect)));
  const decalSize=new THREE.Vector3(width,height,.12);
  const material=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
  // DecalGeometry is generated in world coordinates. Convert it into garment-local
