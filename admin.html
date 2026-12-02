@@ -34,7 +34,7 @@
 <div><label for="price">Print-only price (AUD) *</label><input id="price" type="number" min="0" step="0.01" value="14.95" required></div>
 <div><label for="shirtPrice">T-shirt price (AUD)</label><input id="shirtPrice" type="number" min="0" step="0.01" value="29.99"></div>
 </div>
-<label for="description">Description</label><textarea id="description"></textarea>
+<label for="description">Product description (helps Google understand this design)</label><textarea id="description" rows="4" maxlength="500" aria-describedby="descriptionHelp" placeholder="Write 1–3 natural sentences describing this exact design, who might like it and what suitable garments it can be applied to."></textarea><p id="descriptionHelp" class="admin-muted">Use a unique, accurate description for each product. Mention relevant phrases naturally (for example, funny Aussie DTF transfer or JDM car shirt design). Avoid repeating keywords or adding claims that do not apply.</p>
 <label for="imageFile">Upload product image (PNG, JPG or WebP; max 10 MB)</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
 <label for="imagePath">Or image URL / existing storage filename</label><input id="imagePath" placeholder="e.g. design1.png or https://...">
 <label><input id="published" type="checkbox" style="width:auto"> Publish this product in the shop</label>
