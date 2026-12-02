@@ -1,1 +1,49 @@
 
+
+
+/* Manic Madhouse Merch section */
+.merch-section{
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(circle at 8% 15%,rgba(255,0,122,.16),transparent 32%),
+        radial-gradient(circle at 92% 80%,rgba(123,44,255,.18),transparent 35%),
+        linear-gradient(180deg,#0b0b11,#15101d);
+    border-top:1px solid rgba(255,255,255,.08);
+}
+.merch-section .section-heading{margin-bottom:48px}
+.merch-section .section-heading h2{
+    font-size:clamp(36px,5vw,54px);
+    font-weight:800;
+    background:linear-gradient(90deg,#ff007a,#b56bff,#00d4ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+.merch-kicker{
+    display:inline-block;
+    margin-bottom:14px;
+    padding:8px 18px;
+    border:1px solid rgba(255,0,122,.45);
+    border-radius:30px;
+    color:#ff72b6;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:2px;
+}
+.merch-section .section-heading p{
+    max-width:720px;
+    margin:auto;
+}
+.merch-section .product-card{
+    background:linear-gradient(145deg,#21172a,#15151f);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:22px;
+    box-shadow:0 18px 45px rgba(0,0,0,.3);
+}
+.merch-section .product-card img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:contain;
+    padding:18px;
+    background:rgba(255,255,255,.035);
+}
