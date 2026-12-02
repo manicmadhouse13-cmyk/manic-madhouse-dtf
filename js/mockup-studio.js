@@ -65,14 +65,27 @@ function placeArtwork(){
  const origin=center.clone().addScaledVector(direction,Math.max(dimensions.x,dimensions.y,dimensions.z)*1.5);
  const ray=new THREE.Raycaster(origin,direction.clone().negate());
  const meshes=[];
+ shirt.updateMatrixWorld(true);
  shirt.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ // Some imported garment models have inward-facing fabric normals. Use
+ // double-sided raycasting so the artwork can still find the fabric surface.
+ const originalSides=[];
+ meshes.forEach(mesh=>{
+  const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+  mats.forEach(mat=>{if(mat){originalSides.push([mat,mat.side]);mat.side=THREE.DoubleSide;}});
+ });
  const hits=ray.intersectObjects(meshes,false);
- if(!hits.length){setStatus("No fabric surface found at that position. Try another print position.");return;}
- const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+ originalSides.forEach(([mat,side])=>{mat.side=side;});
+ if(!hits.length){setStatus("The shirt loaded, but no fabric surface was detected. Please try another garment.");return;}
+ const hit=hits[0];
+ const normalMatrix=new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
+ const worldNormal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+ if(worldNormal.dot(direction)<0)worldNormal.negate();
  artSurfaceMesh=hit.object;
  artSurface.position.copy(hit.point);
  artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal);
  rebuildArtwork();
+ setStatus("Artwork placed on the "+side+". You can rotate the garment or drag the design to reposition it.");
 }
 function enableArtworkDragging(){
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -96,7 +109,9 @@ function enableArtworkDragging(){
   const meshes=[];shirt.traverse(o=>{if(o.isMesh && o!==artMesh)meshes.push(o);});
   const hits=raycaster.intersectObjects(meshes,false);
   if(hits.length){
-   const hit=hits[0],worldNormal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+   const hit=hits[0];
+   const normalMatrix=new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
+   const worldNormal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
    artSurfaceMesh=hit.object;
    artSurface.position.copy(hit.point);
    artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal);
