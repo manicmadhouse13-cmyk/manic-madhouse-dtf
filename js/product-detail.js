@@ -65,8 +65,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             }, { once: true });
         }
 
-        const canonicalUrl = window.location.origin + window.location.pathname +
-            "?slug=" + encodeURIComponent(product.slug);
+        const canonicalUrl = "https://www.manicmadhousedtfdesigns.com/product.html?slug=" +
+            encodeURIComponent(product.slug);
         const pageTitle = product.name + " DTF Transfer | Manic Madhouse";
         const plainDescription = (product.description || product.name + " DTF transfer") +
             ". Shop online from Manic Madhouse DTF Designs, Sydney, with Australia-wide shipping.";
