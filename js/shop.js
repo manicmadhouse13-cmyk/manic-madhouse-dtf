@@ -43,8 +43,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!visibleProducts.length) {
             const message = products.length
                 ? "No designs match your search. Try another search or category."
-                : "No designs are currently available. Please check back soon.";
+                : "Our product catalogue is being refreshed. In the meantime, preview your own artwork in the 3D Mockup Studio.";
             grid.append(element("p", "shop-empty", message));
+            if (!products.length) {
+                const studioLink = element("a", "btn-primary", "Open 3D Mockup Studio");
+                studioLink.href = "mockup.html";
+                grid.append(studioLink);
+            }
             return;
         }
 
