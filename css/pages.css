@@ -47,3 +47,48 @@
     padding:18px;
     background:rgba(255,255,255,.035);
 }
+
+
+/* Festive Collections section */
+.festive-section{
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(circle at 12% 18%,rgba(0,212,255,.12),transparent 32%),
+        radial-gradient(circle at 88% 82%,rgba(255,0,122,.16),transparent 35%),
+        linear-gradient(180deg,#10101a,#0b0b11);
+    border-top:1px solid rgba(255,255,255,.08);
+}
+.festive-section .section-heading{margin-bottom:48px}
+.festive-section .section-heading h2{
+    font-size:clamp(36px,5vw,54px);
+    font-weight:800;
+    background:linear-gradient(90deg,#00d4ff,#7b2cff,#ff007a);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+.festive-kicker{
+    display:inline-block;
+    margin-bottom:14px;
+    padding:8px 18px;
+    border:1px solid rgba(0,212,255,.4);
+    border-radius:30px;
+    color:#76eaff;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:2px;
+}
+.festive-section .section-heading p{max-width:720px;margin:auto}
+.festive-section .product-card{
+    background:linear-gradient(145deg,#171c2b,#15151f);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:22px;
+    box-shadow:0 18px 45px rgba(0,0,0,.3);
+}
+.festive-section .product-card img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:contain;
+    padding:18px;
+    background:rgba(255,255,255,.035);
+}
