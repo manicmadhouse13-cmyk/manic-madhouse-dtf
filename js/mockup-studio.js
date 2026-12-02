@@ -45,7 +45,9 @@ function rebuildArtwork(){
  // substantial chest-print size instead of hitting the old .48 cap.
  const width=Math.max(.12,Math.min(.9,.9*scale));
  const height=Math.max(.12,Math.min(.9,width/Math.max(.25,aspect)));
- const decalSize=new THREE.Vector3(width,height,.12);
+ // A deeper projection volume helps the print remain visible over the
+ // curved upper back/shoulder fabric instead of being clipped by the decal box.
+ const decalSize=new THREE.Vector3(width,height,.32);
  const material=new THREE.MeshBasicMaterial({map:artTexture,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
  // DecalGeometry is generated in world coordinates. Convert it into garment-local
  // coordinates before parenting it, otherwise the model transform is applied twice.
