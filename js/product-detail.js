@@ -2,6 +2,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     const client = window.supabaseClient;
     const slug = params.get("slug") || params.get("design");
+    if (slug) {
+        window.location.replace("/products/" + encodeURIComponent(slug) + "/");
+        return;
+    }
     const name = document.getElementById("productName");
     const image = document.getElementById("productImage");
     const category = document.getElementById("productCategory");
