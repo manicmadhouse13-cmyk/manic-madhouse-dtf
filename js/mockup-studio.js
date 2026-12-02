@@ -114,7 +114,7 @@ function enableArtworkDragging(){
    const worldNormal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
    artSurfaceMesh=hit.object;
    artSurface.position.copy(hit.point);
-   artSurface.orientation.setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal);
+   artSurface.orientation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal));
    rebuildArtwork();
   }
  },true);
@@ -137,7 +137,15 @@ function bindControls(){
   if(artUrl)URL.revokeObjectURL(artUrl);artUrl=URL.createObjectURL(file);
   new THREE.TextureLoader().load(artUrl,tex=>{if(artTexture)artTexture.dispose();artTexture=tex;artTexture.colorSpace=THREE.SRGBColorSpace;placeArtwork();},undefined,err=>{console.error(err);setStatus("Artwork could not be previewed");});
  });
- ["printSide","artScale","artY"].forEach(id=>document.getElementById(id)?.addEventListener("input",placeArtwork));
+ document.getElementById("printSide")?.addEventListener("change",placeArtwork);
+ document.getElementById("artY")?.addEventListener("input",placeArtwork);
+ document.getElementById("artScale")?.addEventListener("input",e=>{
+  const value=e.target.value;
+  const output=document.getElementById("artScaleValue");
+  if(output)output.textContent=value+"%";
+  // Resize the existing placement without snapping it back to the centre.
+  rebuildArtwork();
+ });
  document.getElementById("clearArtwork")?.addEventListener("click",()=>{if(artMesh&&shirt){shirt.remove(artMesh);artMesh.geometry.dispose();artMesh.material.dispose();artMesh=null;}if(artTexture){artTexture.dispose();artTexture=null;}if(artUrl){URL.revokeObjectURL(artUrl);artUrl=null;}const input=document.getElementById("artworkFile");if(input)input.value="";});
  document.getElementById("addMockupQuote")?.addEventListener("click",()=>{
   const qty=Math.max(1,Math.min(500,Number(document.getElementById("mockupQuantity").value)||1));
