@@ -54,16 +54,30 @@ function rebuildArtwork(){
  artMesh=new THREE.Mesh(geometry,material);
  shirt.add(artMesh);
 }
+function setArtworkOrientation(worldNormal){
+ const normal=worldNormal.clone().normalize();
+ const shirtQuaternion=shirt.getWorldQuaternion(new THREE.Quaternion());
+ const up=new THREE.Vector3(0,1,0).applyQuaternion(shirtQuaternion);
+ up.addScaledVector(normal,-up.dot(normal));
+ if(up.lengthSq()<1e-6)up.set(0,1,0).addScaledVector(normal,-normal.y);
+ up.normalize();
+ const right=new THREE.Vector3().crossVectors(up,normal).normalize();
+ const correctedUp=new THREE.Vector3().crossVectors(normal,right).normalize();
+ const basis=new THREE.Matrix4().makeBasis(right,correctedUp,normal);
+ artSurface.orientation.setFromRotationMatrix(basis);
+}
 function placeArtwork(){
  if(!shirt||!artTexture)return;
  const side=document.getElementById("printSide").value;
  const directions={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),leftSleeve:new THREE.Vector3(-1,0,0),rightSleeve:new THREE.Vector3(1,0,0)};
- const direction=directions[side]||directions.front;
  shirt.updateMatrixWorld(true);
+ const shirtQuaternion=shirt.getWorldQuaternion(new THREE.Quaternion());
+ const direction=(directions[side]||directions.front).applyQuaternion(shirtQuaternion).normalize();
+ const garmentUp=new THREE.Vector3(0,1,0).applyQuaternion(shirtQuaternion).normalize();
  const bounds=new THREE.Box3().setFromObject(shirt);
  const center=bounds.getCenter(new THREE.Vector3()),dimensions=bounds.getSize(new THREE.Vector3());
  const y=Number(document.getElementById("artY").value)/100*dimensions.y*.4;
- center.y+=y;
+ center.addScaledVector(garmentUp,y);
  const origin=center.clone().addScaledVector(direction,Math.max(dimensions.x,dimensions.y,dimensions.z)*1.5);
  const ray=new THREE.Raycaster(origin,direction.clone().negate());
  const meshes=[];
@@ -85,7 +99,7 @@ function placeArtwork(){
  if(worldNormal.dot(direction)<0)worldNormal.negate();
  artSurfaceMesh=hit.object;
  artSurface.position.copy(hit.point);
- artSurface.orientation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal));
+ setArtworkOrientation(worldNormal);
  rebuildArtwork();
  setStatus("Artwork placed on the "+side+". You can rotate the garment or drag the design to reposition it.");
 }
@@ -133,7 +147,7 @@ function enableArtworkDragging(){
   if(worldNormal.dot(viewDirection)<0)worldNormal.negate();
   artSurfaceMesh=hit.object;
   artSurface.position.copy(hit.point);
-  artSurface.orientation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),worldNormal));
+  setArtworkOrientation(worldNormal);
   rebuildArtwork();
  },{capture:true});
  renderer.domElement.addEventListener("pointerup",finish,true);
