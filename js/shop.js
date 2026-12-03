@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (product.image_path) {
             const image = element("img");
             image.src = imageUrl(product.image_path);
-            image.alt = product.name + " product";
+            image.alt = product.name + " DTF transfer design";
             image.loading = "lazy";
             image.addEventListener("error", () => {
                 image.hidden = true;
