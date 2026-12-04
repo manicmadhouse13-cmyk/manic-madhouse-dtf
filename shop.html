@@ -14,12 +14,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>DTF Transfers Sydney & Australia | Shop Funny & Custom Designs</title>
+    <title>Buy Ready-to-Press DTF Transfers Online Australia | Manic Madhouse</title>
 
     <meta name="description"
-        content="Shop DTF transfers, funny Aussie designs, JDM, country, custom apparel and stickers. Sydney-based and shipping Australia-wide.">
+        content="Shop ready-to-press DTF transfers online from Manic Madhouse DTF Designs in Sydney. Browse funny Aussie, cars and bikes, country, festive and custom designs, with Australia-wide shipping.">
 
     <link rel="canonical" href="https://www.manicmadhousedtfdesigns.com/shop.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Buy Ready-to-Press DTF Transfers Online Australia | Manic Madhouse">
+    <meta property="og:description" content="Shop ready-to-press DTF transfers online from Sydney. Browse funny Aussie, cars and bikes, country, festive and custom designs, with Australia-wide shipping.">
+    <meta property="og:url" content="https://www.manicmadhousedtfdesigns.com/shop.html">
+    <meta property="og:image" content="https://www.manicmadhousedtfdesigns.com/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Buy Ready-to-Press DTF Transfers Online Australia | Manic Madhouse">
+    <meta name="twitter:description" content="Shop ready-to-press DTF transfers online from Sydney. Browse funny Aussie, cars and bikes, country, festive and custom designs, with Australia-wide shipping.">
+    <meta name="twitter:image" content="https://www.manicmadhousedtfdesigns.com/logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +38,8 @@
 
     <link rel="stylesheet" href="css/style.css">
 
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.manicmadhousedtfdesigns.com/"},{"@type":"ListItem","position":2,"name":"Shop DTF Transfers","item":"https://www.manicmadhousedtfdesigns.com/shop.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are DTF transfers?","acceptedAnswer":{"@type":"Answer","text":"DTF transfers are printed designs prepared to be heat-applied to suitable garments."}},{"@type":"Question","name":"Do you ship DTF transfers Australia-wide?","acceptedAnswer":{"@type":"Answer","text":"Yes. Manic Madhouse DTF Designs is Sydney-based and ships orders across Australia. Free Australia-wide shipping is advertised on orders over $150."}},{"@type":"Question","name":"Can I order a custom DTF transfer?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can tell us about your artwork and project through our quote form."}},{"@type":"Question","name":"Can I use a DTF transfer on any fabric?","acceptedAnswer":{"@type":"Answer","text":"Not every fabric is suitable for every transfer or heat-press setting. Check garment compatibility and follow the application instructions supplied with your transfer."}}]}</script>
 </head>
 
 <body>
@@ -44,7 +55,7 @@
 <nav>
 
 <a href="index.html" class="logo">
-    <img src="logo.png" alt="Manic Madhouse DTF Designs">
+    <img src="logo.png" alt="Manic Madhouse DTF transfer designs">
 </a>
 
 <ul>
@@ -57,14 +68,14 @@
 
 <li><a href="index.html#business">Business Printing</a></li>
 
-<li><a href="index.html#design-builder">Design Your Own</a></li>
+<li><a href="mockup.html">3D Mockup Studio</a></li>
 
 <li><a href="contact.html">Contact</a></li>
 
 </ul>
 
-<a href="index.html#design-builder" class="cart-btn">
-    🛒 Quote Basket
+<a href="mockup.html" class="cart-btn">
+    Open 3D Studio
 </a>
 
 </nav>
@@ -84,13 +95,10 @@
 
 <div class="section-heading">
 
-<h1>DTF Transfers Sydney & Australia-Wide</h1>
+<h1>Ready-to-Press DTF Transfers – Sydney &amp; Australia-Wide</h1>
 
 <p>
-Shop funny Aussie DTF transfers, custom designs, JDM and car designs,
-country & western prints, business designs and more. Our DTF transfers
-are ready to press onto shirts, hoodies, bags and other suitable garments.
-Sydney-based and shipping Australia-wide.
+Shop ready-to-press DTF transfers online from Manic Madhouse DTF Designs. Browse funny Aussie designs, cars and bikes, JDM-inspired artwork, country and western prints, festive designs and custom transfers. Based in Sydney and shipping Australia-wide.
 </p>
 
 </div>
@@ -116,12 +124,12 @@ Sydney-based and shipping Australia-wide.
 <div class="category-buttons">
 
 <button class="active">All</button>
-<button>Funny</button>
-<button>Cars & JDM</button>
-<button>Country</button>
-<button>Wedding</button>
-<button>Business</button>
-<button>Stickers</button>
+<button id="category-funny">Funny</button>
+<button id="category-cars-bikes">Cars &amp; Bikes</button>
+<button id="category-country">Country</button>
+<button id="category-wedding">Wedding</button>
+<button id="category-business">Business</button>
+<button id="category-stickers">Stickers</button>
 
 </div>
 
@@ -147,6 +155,42 @@ Sydney-based and shipping Australia-wide.
 
 
 <!-- =========================
+     MANIC MADHOUSE MERCH
+========================= -->
+
+<section class="merch-section" id="manic-madhouse-merch">
+<div class="container">
+    <div class="section-heading">
+        <span class="merch-kicker">THE MANIC MADHOUSE SIGNATURE COLLECTION</span>
+        <h2>Manic Madhouse DTF Designs</h2>
+        <p>Wear your madness your way with our signature Manic Madhouse DTF transfers. These are printed transfer designs for applying to suitable garments — not finished shirts or stickers. New designs will be added to this collection as they become available.</p>
+    </div>
+    <div class="products" id="merchGrid" aria-live="polite">
+        <p id="merchStatus" role="status">Loading merch...</p>
+    </div>
+</div>
+</section>
+
+
+<!-- =========================
+     FESTIVE COLLECTIONS
+========================= -->
+
+<section class="festive-section" id="festive-collections">
+<div class="container">
+    <div class="section-heading">
+        <span class="festive-kicker">SEASONAL DTF TRANSFERS & SPECIAL OCCASIONS</span>
+        <h2>Festive DTF Transfers</h2>
+        <p>Browse seasonal DTF transfer designs for Christmas, celebrations and special occasions. These are ready-to-press designs for suitable garments, with new seasonal artwork added throughout the year.</p>
+    </div>
+    <div class="products" id="festiveGrid" aria-live="polite">
+        <p id="festiveStatus" role="status">Loading festive collections...</p>
+    </div>
+</div>
+</section>
+
+
+<!-- =========================
      SEO CONTENT
 ========================= -->
 
@@ -156,34 +200,86 @@ Sydney-based and shipping Australia-wide.
 
 <div class="section-heading">
 
-<h2>Shop DTF Transfers in Sydney & Australia</h2>
+<h2>Buy DTF Transfers Online in Australia</h2>
 
 </div>
 
 <p>
 Looking for quality DTF transfers in Sydney? Manic Madhouse DTF Designs
-creates custom and ready-to-press DTF transfers for shirts, hoodies,
-workwear, bags and other suitable garments. We ship Australia-wide,
-making it easy to order your favourite designs wherever you are.
+offers ready-to-press DTF transfers and custom DTF printing from Sydney, with Australia-wide shipping. Choose a design for suitable T-shirts, hoodies, workwear, bags and other compatible garments, or ask us about a custom transfer for your project.
 </p>
 
 <p>
-Our collection includes funny Aussie DTF designs, cheeky shirts,
-car and JDM designs, country and western artwork, business branding
-and custom designs. Have your own artwork? You can also use our
-Design Your Own studio to upload your artwork and request a custom quote.
+Explore funny Australian DTF transfers, cheeky designs, JDM and car-inspired artwork, motorcycle themes, country and western designs, festive transfers and Manic Madhouse signature artwork. Have your own artwork? Visit our 3D Mockup Studio and request a custom quote.
 </p>
 
 <p>
-Whether you're creating shirts for yourself, a group, an event,
-a business or a special occasion, we can help turn your idea into
-a quality custom print.
+Whether you need a single garment project, group apparel, event transfers, business branding or a personalised design, Manic Madhouse DTF Designs can help you get your artwork ready for suitable garments.
 </p>
 
 </div>
 
 </section>
 
+
+
+<!-- =========================
+     COLLECTION GUIDES
+========================= -->
+<section class="shop-seo-content" aria-label="DTF transfer collections">
+<div class="container">
+    <div class="section-heading">
+        <h2>Explore Ready-to-Press DTF Transfer Collections</h2>
+        <p>Find a design to suit your style, event or project.</p>
+    </div>
+    <div class="process-grid">
+        <article class="process-card" id="funny-aussie-dtf-transfers">
+            <h3>Funny Aussie DTF Transfers</h3>
+            <p>Browse humorous, cheeky and uniquely Australian artwork for custom T-shirts, hoodies and other suitable garments. Choose a ready-to-press design or ask about a custom idea.</p>
+            <a href="#category-funny" class="btn-secondary">Browse Funny Designs</a>
+        </article>
+        <article class="process-card" id="cars-bikes-dtf-transfers">
+            <h3>Cars &amp; Bikes DTF Transfers</h3>
+            <p>Explore automotive-inspired shirt designs, including JDM style, car culture and motorcycle themes. Great for personal projects, club apparel and gifts.</p>
+            <a href="#category-cars-bikes" class="btn-secondary">Browse Cars &amp; Bikes</a>
+        </article>
+        <article class="process-card" id="country-western-dtf-transfers">
+            <h3>Country &amp; Western Designs</h3>
+            <p>Discover country-inspired and western-style artwork for shirts, hoodies and event apparel. Contact us if you have a particular design or custom print in mind.</p>
+            <a href="#category-country" class="btn-secondary">Browse Country Designs</a>
+        </article>
+        <article class="process-card" id="custom-business-dtf-transfers">
+            <h3>Custom DTF Transfers for Business &amp; Workwear</h3>
+            <p>Need branded workwear, team apparel or a custom design? Tell us about your artwork, garment requirements and quantities so we can help with a quote.</p>
+            <a href="quote.html" class="btn-secondary">Request a Custom Quote</a>
+        </article>
+    </div>
+</div>
+</section>
+
+<section class="shop-seo-content" id="dtf-transfer-faq">
+<div class="container">
+    <div class="section-heading">
+        <h2>DTF Transfer FAQs</h2>
+    </div>
+    <article class="policy-card">
+        <h3>What are ready-to-press DTF transfers?</h3>
+        <p>DTF (Direct to Film) transfers are printed designs prepared to be heat-applied to suitable garments. They let you add artwork to your own shirts, hoodies, bags and other compatible items.</p>
+    </article>
+    <article class="policy-card">
+        <h3>Do you ship DTF transfers Australia-wide?</h3>
+        <p>Yes. Manic Madhouse DTF Designs is Sydney-based and ships orders across Australia. Free Australia-wide shipping is advertised on orders over $150.</p>
+    </article>
+    <article class="policy-card">
+        <h3>Can I order a custom DTF transfer?</h3>
+        <p>Yes. You can tell us about your artwork and project through our quote form. Include the design, size, quantity and garment details so we can understand what you need.</p>
+    </article>
+    <article class="policy-card">
+        <h3>Can I use a DTF transfer on any fabric?</h3>
+        <p>Not every fabric is suitable for every transfer or heat-press setting. Check garment compatibility and follow the application instructions supplied with your transfer.</p>
+    </article>
+</div>
+</section>
 
 <!-- =========================
      NEWSLETTER

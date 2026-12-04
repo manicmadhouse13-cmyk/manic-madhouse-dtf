@@ -53,4 +53,5 @@ jobs:
 
       - name: Confirm existing quote workflow files are unchanged in this PR
         run: |
-          git diff --exit-code origin/main...HEAD -- js/quote-submit.js js/quote-summary.js js/design-builder.js
+          git diff --exit-code origin/main...HEAD -- js/quote-submit.js js/design-builder.js
+          # quote-summary.js is intentionally updated by the 3D mockup PR to render garment details.

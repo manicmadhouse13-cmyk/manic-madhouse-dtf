@@ -1,1 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D DTF Garment Mockup Studio | Manic Madhouse</title>
+<meta name="description" content="Preview your DTF artwork on a 3D garment. Upload a design, choose a garment colour, rotate the mockup and prepare a custom quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/mockup.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+    <link rel="canonical" href="https://www.manicmadhousedtfdesigns.com/mockup.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="3D DTF Garment Mockup Studio | Manic Madhouse">
+    <meta property="og:description" content="Preview your DTF artwork on a 3D garment. Upload a design, choose a garment colour, rotate the mockup and prepare a custom quote.">
+    <meta property="og:url" content="https://www.manicmadhousedtfdesigns.com/mockup.html">
+    <meta property="og:image" content="https://www.manicmadhousedtfdesigns.com/logo.png">
 
+</head>
+<body>
+<div class="announcement-bar">🚚 FREE Australia Wide Shipping on Orders Over $150</div>
+<header><div class="container"><nav><a href="index.html" class="logo"><img src="logo.png" alt="Manic Madhouse DTF Designs"></a><ul><li><a href="index.html">Home</a></li><li><a href="shop.html">Shop</a></li><li><a class="active" href="mockup.html">3D Mockup Studio</a></li><li><a href="quote.html">Request Quote</a></li><li><a href="contact.html">Contact</a></li></ul><a href="quote.html" class="cart-btn">Request Quote</a></nav></div></header>
+<main class="container mockup-page">
+<div class="mockup-heading"><span class="tag">✦ DESIGN YOUR GARMENT</span><h1>3D Garment <span>Mockup Studio</span></h1><p>Choose a shirt colour, add your artwork and position your print before requesting a quote.</p></div>
+<div class="mockup-layout">
+<section class="mockup-view-panel" aria-label="3D garment preview">
+<div class="mockup-toolbar"><span id="modelStatus" role="status">Loading 3D shirt…</span><div><button type="button" id="rotateLeft" aria-label="Rotate left">↶</button><button type="button" id="rotateRight" aria-label="Rotate right">↷</button><button type="button" id="resetView">Reset view</button></div></div>
+<div id="garmentStage"><div class="stage-fallback" id="stageFallback">Your 3D shirt preview will appear here.<small>If the model cannot load, the controls and quote setup remain available.</small></div></div>
+<p class="stage-hint">Drag to rotate • Pinch or scroll to zoom</p>
+</section>
+<aside class="mockup-controls">
+<section class="control-card"><h2>1. Garment</h2><label for="garmentType">Style</label><select id="garmentType"><option value="tshirt">T-shirt</option><option value="hoodie">Hoodie</option><option value="sweater">Cable-knit sweater</option></select><label for="garmentColour">Colour</label><div class="swatches" id="colourSwatches">
+<button type="button" data-colour="#17171b" aria-label="Black" class="swatch selected" style="--swatch:#17171b"></button><button type="button" data-colour="#f4f1eb" aria-label="White" class="swatch" style="--swatch:#f4f1eb"></button><button type="button" data-colour="#c91e42" aria-label="Red" class="swatch" style="--swatch:#c91e42"></button><button type="button" data-colour="#e83c91" aria-label="Pink" class="swatch" style="--swatch:#e83c91"></button><button type="button" data-colour="#244b83" aria-label="Royal blue" class="swatch" style="--swatch:#244b83"></button><button type="button" data-colour="#315c48" aria-label="Forest green" class="swatch" style="--swatch:#315c48"></button><button type="button" data-colour="#8b8b91" aria-label="Grey" class="swatch" style="--swatch:#8b8b91"></button></div><input id="customColour" type="color" value="#17171b"><small>Choose a garment style and colour for your preview.</small></section>
+<section class="control-card"><h2>2. Add your artwork</h2><label for="artworkFile">Upload PNG, JPG or WEBP artwork</label><input id="artworkFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="printSide">Print position</label><select id="printSide"><option value="front">Front</option><option value="back">Back</option><option value="leftSleeve">Left sleeve</option><option value="rightSleeve">Right sleeve</option></select><label for="artScale">Artwork size <output id="artScaleValue" for="artScale">55%</output></label><input id="artScale" type="range" min="20" max="100" value="55"><label for="artY">Vertical position</label><input id="artY" type="range" min="-40" max="40" value="0"><button type="button" class="btn-secondary full-width" id="clearArtwork">Remove artwork</button><small>Artwork is a visual placement preview only. Final print sizing and suitability will be confirmed with your quote.</small></section>
+<section class="control-card"><h2>3. Add to quote</h2><label for="mockupQuantity">Quantity</label><input id="mockupQuantity" type="number" min="1" max="500" value="1"><label for="mockupNotes">Notes (optional)</label><textarea id="mockupNotes" rows="3" placeholder="Sizes, print details or anything we should know"></textarea><button type="button" class="btn-primary full-width" id="addMockupQuote">Add mockup to quote</button><p id="quoteFeedback" role="status" aria-live="polite"></p><a class="mockup-quote-link" href="quote.html">Continue to request your quote →</a></section>
+</aside></div>
+<p class="model-credit">3D model attribution: “T-Shirt”, “Hoodie” and “Cable-knit Sweater” by vinish.dev (<a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Model may be recoloured for this preview.</p>
+</main>
+<script type="module" src="js/mockup-studio.js"></script>
+</body></html>

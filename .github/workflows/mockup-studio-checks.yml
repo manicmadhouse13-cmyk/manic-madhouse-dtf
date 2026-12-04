@@ -1,0 +1,44 @@
+name: 3D mockup studio checks
+
+on:
+  push:
+    branches:
+      - feature/3d-garment-mockup-studio
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-mockup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check mockup JavaScript syntax
+        run: node --check js/mockup-studio.js
+      - name: Verify page, model and controls are present
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('mockup.html', 'utf8');
+          const js = fs.readFileSync('js/mockup-studio.js', 'utf8');
+          const css = fs.readFileSync('css/mockup.css', 'utf8');
+          const checks = [
+            [html.includes('id="garmentStage"'), '3D stage exists'],
+            [html.includes('js/mockup-studio.js'), 'Mockup module is loaded'],
+            [fs.existsSync('assets/models/t-shirt-1.glb'), 'T-shirt GLB model exists'],
+            [js.includes('assets/models/t-shirt-1.glb'), 'Loader uses the committed model path'],
+            [js.includes('bindControls();init();'), 'Controls and renderer startup are called'],
+            [js.includes('addMockupQuote') && js.includes('manicQuoteBasket'), 'Quote basket hand-off exists'],
+            [css.includes('#garmentStage'), 'Responsive 3D stage styling exists'],
+          ];
+          for (const [ok, label] of checks) {
+            console.log((ok ? 'PASS: ' : 'FAIL: ') + label);
+            if (!ok) process.exitCode = 1;
+          }
+          NODE
