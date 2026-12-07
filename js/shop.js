@@ -3,9 +3,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const grid = document.getElementById("productGrid");
     const merchGrid = document.getElementById("merchGrid");
     const festiveGrid = document.getElementById("festiveGrid");
+    const babyGrid = document.getElementById("babyGrid");
     const status = document.getElementById("shopStatus");
     const merchStatus = document.getElementById("merchStatus");
     const festiveStatus = document.getElementById("festiveStatus");
+    const babyStatus = document.getElementById("babyStatus");
     const search = document.getElementById("searchInput");
     const buttons = [...document.querySelectorAll(".category-buttons button")];
 
@@ -18,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeCategory = "all";
     const MERCH_CATEGORY = "manic madhouse merch";
     const FESTIVE_CATEGORY = "festive collections";
+    const BABY_CATEGORY = "baby designs";
     const normalise = value => String(value || "").trim().toLowerCase();
     const element = (tag, className, text) => {
         const node = document.createElement(tag);
@@ -45,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
             card.append(image);
         }
         card.append(element("h3", "", product.name));
-        if (product.category && ![MERCH_CATEGORY, FESTIVE_CATEGORY].includes(normalise(product.category))) {
+        if (product.category && ![MERCH_CATEGORY, FESTIVE_CATEGORY, BABY_CATEGORY].includes(normalise(product.category))) {
             const displayCategory = normalise(product.category) === "cars & jdm" ? "Cars & Bikes" : product.category;
             card.append(element("span", "tag", displayCategory));
         }
@@ -81,7 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderProducts() {
         const merch = products.filter(p => normalise(p.category) === MERCH_CATEGORY);
         const festive = products.filter(p => normalise(p.category) === FESTIVE_CATEGORY);
-        const designs = products.filter(p => ![MERCH_CATEGORY, FESTIVE_CATEGORY].includes(normalise(p.category)));
+        const baby = products.filter(p => normalise(p.category) === BABY_CATEGORY);
+        const designs = products.filter(p => ![MERCH_CATEGORY, FESTIVE_CATEGORY, BABY_CATEGORY].includes(normalise(p.category)));
         const selected = normalise(activeCategory);
         const filteredDesigns = designs.filter(product => {
             if (!matchesSearch(product)) return false;
@@ -97,6 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "New Manic Madhouse Merch is coming soon. Check back for updates.");
         renderGrid(festiveGrid, festive.filter(matchesSearch),
             "Our next Festive Collection is coming soon. Check back for seasonal designs.");
+        renderGrid(babyGrid, baby.filter(matchesSearch),
+            "Our Baby Designs collection is coming soon. Check back for adorable new arrivals.");
     }
 
     buttons.forEach(button => button.addEventListener("click", () => {
@@ -111,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (status) status.textContent = "Loading designs...";
         if (merchStatus) merchStatus.textContent = "Loading merch...";
         if (festiveStatus) festiveStatus.textContent = "Loading festive collections...";
+        if (babyStatus) babyStatus.textContent = "Loading baby designs...";
         try {
             const { data, error } = await client.from("products")
                 .select("id,name,slug,description,price,shirt_price,category,image_path")
@@ -119,13 +126,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 .order("name", { ascending: true });
             if (error) throw error;
             products = data || [];
-            [status, merchStatus, festiveStatus].forEach(node => node && node.remove());
+            [status, merchStatus, festiveStatus, babyStatus].forEach(node => node && node.remove());
             renderProducts();
         } catch (error) {
             console.error("Unable to load shop products:", error);
             if (status) status.textContent = "We couldn't load the designs just now. Please refresh and try again.";
             if (merchStatus) merchStatus.textContent = "We couldn't load merch just now. Please refresh and try again.";
-            if (festiveStatus) festiveStatus.textContent = "We couldn't load festive collections just now. Please refresh and try again.";
+            if (festiveStatus) festiveStatus.textContent = "We could not load festive collections just now. Please refresh and try again.";
+            if (babyStatus) babyStatus.textContent = "We could not load baby designs just now. Please refresh and try again.";
         }
     }
     loadProducts();
