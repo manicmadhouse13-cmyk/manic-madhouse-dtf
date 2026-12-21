@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const {data:{user},error}=await client.auth.getUser();
   if(error||!user){loginPanel.classList.remove("admin-hidden");managerPanel.classList.add("admin-hidden");say("Please sign in to continue.");return;}
   if(user.id!==ADMIN_ID){await client.auth.signOut();loginPanel.classList.remove("admin-hidden");managerPanel.classList.add("admin-hidden");say("This account is not authorised to manage the shop.");return;}
-  currentUser=user;loginPanel.classList.add("admin-hidden");managerPanel.classList.remove("admin-hidden");say("Signed in securely.");await loadProducts();
+  currentUser=user;loginPanel.classList.add("admin-hidden");managerPanel.classList.remove("admin-hidden");say("Signed in securely.");await loadProducts();if(window.initAdminOrders)await window.initAdminOrders(client,user);
  }
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();say("Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){say("Sign-in failed: "+error.message);return;}await verify();});
  $("logoutButton").addEventListener("click",async()=>{await client.auth.signOut();currentUser=null;managerPanel.classList.add("admin-hidden");loginPanel.classList.remove("admin-hidden");say("You have signed out.");});
